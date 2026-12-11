@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="uz" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Abduvali Barbershop — Telegram Mini App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        dark: {
+                            950: '#09090b',
+                            900: '#0f0f11',
+                            800: '#18181b',
+                            700: '#27272a',
+                        },
+                        gold: {
+                            400: '#f3d06b',
+                            500: '#d4af37',
+                            600: '#b59224',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar & TMA Mobile Polish */
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f0f11;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #27272a;
+            border-radius: 9999px;
+        }
+        body {
+            background-color: #050507;
+            color: #fafafa;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .glass-card {
+            background: rgba(24, 24, 27, 0.78);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .gold-glow {
+            box-shadow: 0 0 24px rgba(212, 175, 55, 0.16);
+        }
+        .btn-press:active {
+            transform: scale(0.97);
+        }
+        @keyframes slideDown {
+            from { transform: translateY(-100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .toast-enter {
+            animation: slideDown 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex justify-center items-start sm:py-6 font-sans antialiased selection:bg-gold-500 selection:text-black">
+
+    <!-- Mobile Telegram Frame -->
+    <div class="w-full max-w-[430px] min-h-screen sm:min-h-[840px] sm:max-h-[880px] bg-dark-900 sm:rounded-[36px] sm:border sm:border-zinc-800/90 shadow-2xl flex flex-col relative overflow-hidden">
+
+        <!-- Simulated Telegram Notification Banner (Hidden by default) -->
+        <div id="tg-notification" class="hidden absolute top-3 left-3 right-3 z-50 bg-zinc-900/95 border border-gold-500/40 rounded-2xl p-3.5 shadow-2xl backdrop-blur-md toast-enter">
+            <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-full bg-gold-500/20 border border-gold-500/40 flex items-center justify-center shrink-0 text-gold-400">
+                    <!-- Bot Icon -->
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+                    </svg>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between">
+                        <p class="text-xs font-bold text-gold-400">Abduvali Barber Bot</p>
+                        <span class="text-[10px] text-zinc-400">hozirgina</span>
+                    </div>
+                    <p id="tg-notif-text" class="text-xs text-zinc-200 mt-0.5 leading-relaxed">
+                        ✅ Tasdiqlandi! Sizga navbatdan 1 soat oldin eslatma yuboramiz.
+                    </p>
+                </div>
+                <button onclick="hideToast()" class="text-zinc-500 hover:text-zinc-300 p-1">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Telegram Native-like Top Header -->
+        <header class="bg-dark-950/90 backdrop-blur-md border-b border-zinc-800/80 px-4 pt-3 pb-3 sticky top-0 z-30">
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-medium text-zinc-400 px-2 py-1 rounded-lg bg-zinc-900">Yopish</span>
+                </div>
+                <div class="text-center">
+                    <h1 class="text-sm font-bold tracking-wide text-white flex items-center justify-center gap-1.5">
+                        ABDUVALI BARBER
+                        <svg class="w-4 h-4 text-sky-400" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </h1>
+                    <p class="text-[10px] text-zinc-500 font-medium">mini app</p>
+                </div>
+                <div class="w-12 flex justify-end">
+                    <div class="w-7 h-7 rounded-full bg-zinc-900 flex items-center justify-center text-zinc-400">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Pitch Mode Switcher (Client vs Abduvali Admin) -->
+            <div class="bg-zinc-900/90 p-1 rounded-xl border border-zinc-800 grid grid-cols-2 gap-1">
+                <button id="tab-client" onclick="switchMode('client')" class="btn-press py-2 px-3 rounded-lg text-xs font-semibold transition-all bg-gold-500 text-black shadow-sm flex items-center justify-center gap-1.5">
+                    <span>✂️</span> Mijoz ko‘rinishi
+                </button>
+                <button id="tab-admin" onclick="switchMode('admin')" class="btn-press py-2 px-3 rounded-lg text-xs font-semibold transition-all text-zinc-400 hover:text-white flex items-center justify-center gap-1.5 relative">
+                    <span>👑</span> Abduvali (Admin)
+                    <span id="admin-badge" class="hidden w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Scrollable Content -->
+        <main class="flex-1 overflow-y-auto px-4 py-4 space-y-5 pb-24">
+
+            <!-- ========================================== -->
+            <!-- VIEW 1: CLIENT BOOKING FLOW (MIJOZ)        -->
+            <!-- ========================================== -->
+            <div id="view-client" class="space-y-5">
+
+                <!-- Hero Salon Banner -->
+                <div class="relative rounded-2xl overflow-hidden border border-gold-500/25 bg-gradient-to-br from-zinc-900 via-zinc-900 to-amber-950/30 p-4 gold-glow">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-gold-400 bg-gold-500/10 border border-gold-500/20 px-2.5 py-0.5 rounded-full mb-2">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Ochiq • 21:00 gacha
+                            </span>
+                            <h2 class="text-lg font-extrabold text-white tracking-tight">ABDUVALI BARBER STUDIO</h2>
+                            <p class="text-xs text-zinc-400 mt-0.5 flex items-center gap-1">
+                                <svg class="w-3.5 h-3.5 text-gold-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                Toshkent, Chilonzor 9-kvartal
+                            </p>
+                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-gold-500/15 border border-gold-500/30 flex items-center justify-center text-gold-400 shrink-0">
+                            <!-- Razor / Scissors SVG -->
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243zm0-5.758a3 3 0 10-4.243-4.243 3 3 0 004.243 4.243z"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Booking Form Container -->
+                <div id="booking-steps" class="space-y-5">
+                    
+                    <!-- STEP 1: Usta tanlash -->
+                    <section>
+                        <div class="flex items-center justify-between mb-2.5">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-400">1. Ustani tanlang</h3>
+                            <span class="text-[11px] text-gold-400 font-medium">2 ta mutaxassis</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <!-- Barber 1: Abduvali -->
+                            <div id="barber-card-abduvali" onclick="selectBarber('abduvali')" class="btn-press cursor-pointer rounded-2xl p-3.5 border-2 border-gold-500 bg-zinc-900/90 transition-all relative">
+                                <div class="flex items-center justify-between mb-2">
+                                    <div class="w-11 h-11 rounded-full bg-gradient-to-tr from-gold-600 to-gold-400 p-0.5">
+                                        <div class="w-full h-full rounded-full bg-zinc-900 flex items-center justify-center text-sm font-extrabold text-gold-400">AV</div>
+                                    </div>
+                                    <span class="text-xs font-bold text-amber-400 flex items-center gap-0.5 bg-amber-400/10 px-2 py-0.5 rounded-full">
+                                        5.0 ★
+                                    </span>
+                                </div>
+                                <h4 class="font-bold text-sm text-white">Abduvali</h4>
+                                <p class="text-[11px] text-gold-400 font-medium">Top Master • Asoschi</p>
+                                <p class="text-[10px] text-zinc-400 mt-1">240+ mamnun mijoz</p>
+                                <div class="mt-2.5 pt-2 border-t border-zinc-800">
+                                    <span class="text-[10px] font-medium text-rose-400 flex items-center gap-1">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span> Bugun 1 ta vaqt qoldi
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Barber 2: Jasur (Partner) -->
+                            <div id="barber-card-jasur" onclick="selectBarber('jasur')" class="btn-press cursor-pointer rounded-2xl p-3.5 border border-zinc-800 bg-zinc-900/50 hover:border-zinc-700 transition-all relative">
+                                <div class="absolute -top-2.5 right-2 bg-emerald-500 text-black text-[9px] font-extrabold px-2 py-0.5 rounded-full shadow">
+                                    🔥 -20% AKSIYA
+                                </div>
+                                <div class="flex items-center justify-between mb-2">
+                                    <div class="w-11 h-11 rounded-full bg-zinc-800 border border-zinc-700 flex items-center justify-center text-sm font-extrabold text-zinc-200">
+                                        JS
+                                    </div>
+                                    <span class="text-xs font-bold text-amber-400 flex items-center gap-0.5 bg-amber-400/10 px-2 py-0.5 rounded-full">
+                                        4.8 ★
+                                    </span>
+                                </div>
+                                <h4 class="font-bold text-sm text-white">Jasur</h4>
+                                <p class="text-[11px] text-zinc-400 font-medium">Pro Barber</p>
+                                <p class="text-[10px] text-zinc-500 mt-1">65+ sharh</p>
+                                <div class="mt-2.5 pt-2 border-t border-zinc-800">
+                                    <span class="text-[10px] font-medium text-emerald-400 flex items-center gap-1">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Bugun bo‘sh vaqt bor
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- STEP 2: Xizmat tanlash -->
+                    <section>
+                        <div class="flex items-center justify-between mb-2.5">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-400">2. Xizmat turini tanlang</h3>
+                            <span id="price-tier-label" class="text-[11px] text-gold-400 font-medium">Abduvali tarifi</span>
+                        </div>
+                        <div id="services-list" class="space-y-2.5">
+                            <!-- Rendered dynamically by JS -->
+                        </div>
+                    </section>
+
+                    <!-- STEP 3: Sana va Vaqt + Smart Routing -->
+                    <section>
+                        <div class="flex items-center justify-between mb-2.5">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-400">3. Sana va vaqtni tanlang</h3>
+                        </div>
+
+                        <!-- Date Pills -->
+                        <div class="grid grid-cols-3 gap-2 mb-3">
+                            <button onclick="selectDate('Bugun')" id="date-Bugun" class="btn-press py-2.5 px-3 rounded-xl border border-gold-500 bg-gold-500/15 text-gold-400 text-xs font-bold text-center">
+                                Bugun
+                                <span class="block text-[10px] font-normal text-zinc-300 mt-0.5">11-Dek</span>
+                            </button>
+                            <button onclick="selectDate('Ertaga')" id="date-Ertaga" class="btn-press py-2.5 px-3 rounded-xl border border-zinc-800 bg-zinc-900/60 text-zinc-400 text-xs font-semibold text-center">
+                                Ertaga
+                                <span class="block text-[10px] font-normal text-zinc-500 mt-0.5">12-Dek</span>
+                            </button>
+                            <button onclick="selectDate('Indinga')" id="date-Indinga" class="btn-press py-2.5 px-3 rounded-xl border border-zinc-800 bg-zinc-900/60 text-zinc-400 text-xs font-semibold text-center">
+                                Indinga
+                                <span class="block text-[10px] font-normal text-zinc-500 mt-0.5">13-Dek</span>
+                            </button>
+                        </div>
+
+                        <!-- SMART ROUTING BANNER (Shown when Abduvali is selected on "Bugun") -->
+                        <div id="smart-routing-banner" class="mb-3 rounded-2xl bg-gradient-to-r from-amber-500/15 via-emerald-500/10 to-zinc-900 border border-gold-500/40 p-3.5">
+                            <div class="flex items-start gap-2.5">
+                                <span class="text-lg leading-none mt-0.5">⚡</span>
+                                <div class="flex-1">
+                                    <p class="text-xs font-semibold text-white leading-snug">
+                                        Abduvali bugun deyarli band (faqat <span class="text-gold-400">20:30</span> qoldi).
+                                    </p>
+                                    <p class="text-[11px] text-zinc-300 mt-1 leading-relaxed">
+                                        Kutishni xohlamasangiz, sherigi <strong class="text-emerald-400">Jasurda 16:00 va 17:30</strong> bo‘sh — birinchi tashrifga <strong class="text-emerald-400">20% chegirma</strong> bilan!
+                                    </p>
+                                    <button onclick="switchToPartnerPromo()" class="btn-press mt-2.5 inline-flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-bold px-3.5 py-1.5 rounded-xl transition">
+                                        Jasurga o‘tish (-20%)
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Time Slots Grid -->
+                        <div id="time-slots-grid" class="grid grid-cols-4 gap-2">
+                            <!-- Rendered dynamically by JS -->
+                        </div>
+                    </section>
+
+                    <!-- STEP 4: Mijoz ma'lumotlari -->
+                    <section class="glass-card rounded-2xl p-4 space-y-3">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-400">4. Ma'lumotlaringiz</h3>
+                        <div>
+                            <label class="text-[11px] text-zinc-400 block mb-1">Ismingiz</label>
+                            <input id="client-name" type="text" value="Sardor" placeholder="Ismingizni kiriting" class="w-full bg-dark-950 border border-zinc-800 focus:border-gold-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition">
+                        </div>
+                        <div>
+                            <label class="text-[11px] text-zinc-400 block mb-1">Telefon raqam</label>
+                            <input id="client-phone" type="tel" value="+998 90 123 45 67" placeholder="+998 90 000 00 00" class="w-full bg-dark-950 border border-zinc-800 focus:border-gold-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition">
+                        </div>
+                    </section>
+
+                    <!-- Summary & Submit Button -->
+                    <div class="pt-1">
+                        <button onclick="confirmBooking()" class="btn-press w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-gold-500 to-gold-400 text-black font-extrabold text-sm shadow-lg shadow-gold-500/20 flex items-center justify-between">
+                            <span>Navbatni band qilish</span>
+                            <span id="cta-summary" class="bg-black/15 px-2.5 py-1 rounded-lg text-xs font-bold">
+                                20:30 • 70 000 so‘m
+                            </span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ========================================== -->
+                <!-- BOOKING CONFIRMATION & RATING DEMO SCREEN  -->
+                <!-- ========================================== -->
+                <div id="booking-success" class="hidden space-y-4">
+                    <div class="glass-card rounded-3xl p-5 text-center border-gold-500/30 gold-glow">
+                        <div class="w-16 h-16 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center mx-auto mb-3">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                        </div>
+                        <h2 class="text-lg font-extrabold text-white">Navbatingiz tasdiqlandi!</h2>
+                        <p class="text-xs text-zinc-400 mt-1">Telegram bot orqali eslatma yuboriladi</p>
+
+                        <!-- Receipt Card -->
+                        <div class="mt-4 bg-dark-950/90 border border-zinc-800 rounded-2xl p-4 text-left space-y-2.5 text-xs">
+                            <div class="flex justify-between">
+                                <span class="text-zinc-500">Usta:</span>
+                                <span id="conf-barber" class="font-bold text-gold-400">Abduvali</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-zinc-500">Xizmat:</span>
+                                <span id="conf-service" class="font-semibold text-white">Soch olish (Classic / Fade)</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-zinc-500">Vaqt:</span>
+                                <span id="conf-time" class="font-semibold text-white">Bugun, 20:30</span>
+                            </div>
+                            <div class="border-t border-zinc-800/80 pt-2 flex justify-between items-center">
+                                <span class="text-zinc-400 font-medium">To‘lov summasi:</span>
+                                <span id="conf-price" class="text-sm font-extrabold text-emerald-400">70 000 so‘m</span>
+                            </div>
+                        </div>
+
+                        <!-- Post-Visit Feedback Demo Box -->
+                        <div class="mt-4 rounded-2xl bg-zinc-900 border border-zinc-800 p-4 text-left">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-gold-400">🎯 Demo: Tashrifdan keyingi baho</span>
+                            </div>
+                            <p class="text-xs text-zinc-300 mb-3">
+                                Mijoz soch oldirib chiqqach, bot unga baholash so‘rovnomasini yuboradi. Sinab ko‘ring (Abduvalining Admin paneliga tushadi):
+                            </p>
+                            <div class="flex items-center justify-center gap-2 mb-3" id="star-buttons">
+                                <button onclick="setDemoRating(1)" class="star-btn text-2xl text-zinc-600 hover:scale-110 transition">★</button>
+                                <button onclick="setDemoRating(2)" class="star-btn text-2xl text-zinc-600 hover:scale-110 transition">★</button>
+                                <button onclick="setDemoRating(3)" class="star-btn text-2xl text-zinc-600 hover:scale-110 transition">★</button>
+                                <button onclick="setDemoRating(4)" class="star-btn text-2xl text-zinc-600 hover:scale-110 transition">★</button>
+                                <button onclick="setDemoRating(5)" class="star-btn text-2xl text-amber-400 hover:scale-110 transition">★</button>
+                            </div>
+                            <input id="demo-review-comment" type="text" placeholder="Izoh (masalan: Zo'r oldi, rahmat!)" value="Juda chiroyli chiqdi, rahmat!" class="w-full bg-dark-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white mb-2.5 outline-none focus:border-gold-500">
+                            <button onclick="submitDemoFeedback()" id="submit-feedback-btn" class="btn-press w-full py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-semibold text-xs transition border border-zinc-700">
+                                Bahoni yuborish → Admin panelga
+                            </button>
+                        </div>
+
+                        <button onclick="resetBookingFlow()" class="mt-4 text-xs font-semibold text-gold-400 hover:underline">
+                            + Yana yangi navbat yaratish
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ========================================== -->
+            <!-- VIEW 2: ADMIN PANEL (ABDUVALI EGASI)       -->
+            <!-- ========================================== -->
+            <div id="view-admin" class="hidden space-y-5">
+
+                <!-- Daily Revenue Master Card -->
+                <div class="rounded-2xl bg-gradient-to-br from-zinc-900 via-zinc-900 to-gold-600/20 border border-gold-500/30 p-4 gold-glow">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-medium text-zinc-400">Bugungi umumiy kassa (11-Dek)</span>
+                        <span class="text-[11px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">+18% kechagidan</span>
+                    </div>
+                    <div class="mt-1.5 flex items-baseline gap-2">
+                        <h2 id="admin-total-revenue" class="text-2xl font-extrabold text-white tracking-tight">1 180 000 so‘m</h2>
+                    </div>
+                    <p id="admin-total-clients" class="text-xs text-zinc-400 mt-1">Jami 16 ta mijoz xizmat ko‘rsatildi</p>
+
+                    <!-- Split Stats: Abduvali vs Jasur -->
+                    <div class="grid grid-cols-2 gap-2.5 mt-4 pt-3.5 border-t border-zinc-800/90">
+                        <div class="bg-dark-950/70 rounded-xl p-3 border border-zinc-800/80">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xs font-bold text-gold-400">Abduvali</span>
+                                <span id="admin-abduvali-count" class="text-[10px] bg-gold-500/15 text-gold-400 px-1.5 py-0.5 rounded font-semibold">11 mijoz</span>
+                            </div>
+                            <p id="admin-abduvali-rev" class="text-sm font-extrabold text-white">860 000 so‘m</p>
+                            <p class="text-[10px] text-zinc-500 mt-0.5">100% shaxsiy daromad</p>
+                        </div>
+
+                        <div class="bg-dark-950/70 rounded-xl p-3 border border-zinc-800/80">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xs font-bold text-zinc-200">Jasur (Sherik)</span>
+                                <span id="admin-jasur-count" class="text-[10px] bg-zinc-800 text-zinc-300 px-1.5 py-0.5 rounded font-semibold">5 mijoz</span>
+                            </div>
+                            <p id="admin-jasur-rev" class="text-sm font-extrabold text-white">320 000 so‘m</p>
+                            <p id="admin-jasur-share" class="text-[10px] text-emerald-400 mt-0.5 font-medium">Kassa ulushi (50%): 160 000</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Schedule / Navbatlar Jadvali -->
+                <section>
+                    <div class="flex items-center justify-between mb-2.5">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-400">Jonli navbatlar jadvali</h3>
+                        <span class="text-[11px] text-zinc-500">Bosing → Yakunlash</span>
+                    </div>
+                    <div id="admin-schedule-list" class="space-y-2.5">
+                        <!-- Rendered dynamically by JS -->
+                    </div>
+                </section>
+
+                <!-- Private Quality Control (Yashirin Otzivlar) -->
+                <section>
+                    <div class="flex items-center justify-between mb-2.5">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
+                            <span>🔒</span> Sifat nazorati (Yashirin baholar)
+                        </h3>
+                    </div>
+                    <p class="text-[11px] text-zinc-500 mb-2.5">
+                        Mijozlar bot orqali qo‘ygan baholar faqat sizga ko‘rinadi. Sherigingiz ishini nazorat qilish uchun qulay.
+                    </p>
+                    <div id="admin-reviews-list" class="space-y-2.5">
+                        <!-- Rendered dynamically by JS -->
+                    </div>
+                </section>
+
+            </div>
+
+            <!-- Subtle Branded Footer -->
+            <footer class="pt-4 pb-2 text-center">
+                <p class="text-[11px] text-zinc-600 font-medium tracking-wide">
+                    Powered by <span class="text-zinc-500 font-semibold">@yunus.tma</span>
+                </p>
+            </footer>
+
+        </main>
+    </div>
+
+    <script>
+        // ==========================================
+        // STATE & MOCK DATA FOR PITCH DEMO
+        // ==========================================
+        const servicesData = [
+            {
+                id: 'haircut',
+                name: 'Soch olish (Classic / Fade)',
+                duration: '30 daqiqa',
+                priceAbduvali: 70000,
+                priceJasur: 55000
+            },
+            {
+                id: 'beard',
+                name: 'Soqol olish va shakllantirish',
+                duration: '20 daqiqa',
+                priceAbduvali: 40000,
+                priceJasur: 30000
+            },
+            {
+                id: 'combo',
+                name: 'Kombo (Soch + Soqol + Yuz tozalash)',
+                duration: '50 daqiqa',
+                priceAbduvali: 100000,
+                priceJasur: 80000
+            },
+            {
+                id: 'kids',
+                name: 'Bolalar soch olishi',
+                duration: '25 daqiqa',
+                priceAbduvali: 50000,
+                priceJasur: 40000
+            }
+        ];
+
+        const timeSlotsConfig = {
+            abduvali: {
+                Bugun: [
+                    { time: '14:00', booked: true },
+                    { time: '15:00', booked: true },
+                    { time: '16:00', booked: true },
+                    { time: '17:00', booked: true },
+                    { time: '18:00', booked: true },
+                    { time: '19:00', booked: true },
+                    { time: '19:45', booked: true },
+                    { time: '20:30', booked: false }
+                ],
+                Ertaga: [
+                    { time: '10:00', booked: false },
+                    { time: '11:00', booked: true },
+                    { time: '12:00', booked: false },
+                    { time: '14:00', booked: false },
+                    { time: '15:30', booked: true },
+                    { time: '17:00', booked: false },
+                    { time: '18:30', booked: false },
+                    { time: '20:00', booked: false }
+                ],
+                Indinga: [
+                    { time: '10:00', booked: false },
+                    { time: '11:30', booked: false },
+                    { time: '13:00', booked: false },
+                    { time: '15:00', booked: false },
+                    { time: '16:30', booked: false },
+                    { time: '18:00', booked: false },
+                    { time: '19:30', booked: false },
+                    { time: '20:30', booked: false }
+                ]
+            },
+            jasur: {
+                Bugun: [
+                    { time: '14:00', booked: true },
+                    { time: '15:00', booked: false },
+                    { time: '16:00', booked: false },
+                    { time: '17:30', booked: false },
+                    { time: '18:30', booked: true },
+                    { time: '19:30', booked: false },
+                    { time: '20:15', booked: false },
+                    { time: '21:00', booked: false }
+                ],
+                Ertaga: [
+                    { time: '10:00', booked: false },
+                    { time: '11:00', booked: false },
+                    { time: '12:30', booked: false },
+                    { time: '14:00', booked: false },
+                    { time: '15:30', booked: false },
+                    { time: '17:00', booked: false },
+                    { time: '18:30', booked: false },
+                    { time: '20:00', booked: false }
+                ],
+                Indinga: [
+                    { time: '10:00', booked: false },
+                    { time: '11:30', booked: false },
+                    { time: '13:00', booked: false },
+                    { time: '15:00', booked: false },
+                    { time: '16:30', booked: false },
+                    { time: '18:00', booked: false },
+                    { time: '19:30', booked: false },
+                    { time: '20:30', booked: false }
+                ]
+            }
+        };
+
+        let state = {
+            mode: 'client',
+            selectedBarber: 'abduvali',
+            selectedServiceId: 'haircut',
+            selectedDate: 'Bugun',
+            selectedTime: '20:30',
+            promoApplied: false,
+            demoRating: 5,
+            lastCreatedBooking: null,
+            stats: {
+                abduvaliCount: 11,
+                abduvaliRev: 860000,
+                jasurCount: 5,
+                jasurRev: 320000
+            },
+            schedule: [
+                { id: 1, client: 'Jamshid', barber: 'Abduvali', service: 'Kombo (Soch + Soqol)', time: '16:00', price: 100000, status: 'Jarayonda' },
+                { id: 2, client: 'Otabek', barber: 'Jasur', service: 'Soch olish (Fade)', time: '15:00', price: 55000, status: 'Yakunlandi' },
+                { id: 3, client: 'Bekzod', barber: 'Abduvali', service: 'Soch olish (Classic)', time: '15:00', price: 70000, status: 'Yakunlandi' },
+                { id: 4, client: 'Alisher', barber: 'Jasur', service: 'Soqol shakllantirish', time: '14:00', price: 30000, status: 'Yakunlandi' }
+            ],
+            reviews: [
+                { id: 101, client: 'Dilshod', barber: 'Jasur', rating: 3, comment: 'Chetlarini biroz tekisroq olish kerak ekan, lekin muomalasi yaxshi.', time: '1 soat oldin' },
+                { id: 102, client: 'Bekzod', barber: 'Abduvali', rating: 5, comment: 'Har doimgidek ideal! Qo‘lingiz dard ko‘rmasin aka.', time: '2 soat oldin' }
+            ]
+        };
+
+        // ==========================================
+        // FORMATTING HELPER
+        // ==========================================
+        function formatSum(num) {
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " so‘m";
+        }
+
+        function getActivePrice(service) {
+            if (state.selectedBarber === 'abduvali') {
+                return service.priceAbduvali;
+            }
+            // Jasur gets 20% promo discount if promoApplied or default first-visit promo
+            const base = service.priceJasur;
+            return state.promoApplied ? Math.round((base * 0.8) / 1000) * 1000 : base;
+        }
+
+        // ==========================================
+        // MODE SWITCHER (CLIENT VS ADMIN)
+        // ==========================================
+        function switchMode(mode) {
+            state.mode = mode;
+            const clientView = document.getElementById('view-client');
+            const adminView = document.getElementById('view-admin');
+            const tabClient = document.getElementById('tab-client');
+            const tabAdmin = document.getElementById('tab-admin');
+            const badge = document.getElementById('admin-badge');
+
+            if (mode === 'client') {
+                clientView.classList.remove('hidden');
+                adminView.classList.add('hidden');
+                tabClient.className = 'btn-press py-2 px-3 rounded-lg text-xs font-semibold transition-all bg-gold-500 text-black shadow-sm flex items-center justify-center gap-1.5';
+                tabAdmin.className = 'btn-press py-2 px-3 rounded-lg text-xs font-semibold transition-all text-zinc-400 hover:text-white flex items-center justify-center gap-1.5 relative';
+            } else {
+                clientView.classList.add('hidden');
+                adminView.classList.remove('hidden');
+                badge.classList.add('hidden');
+                tabAdmin.className = 'btn-press py-2 px-3 rounded-lg text-xs font-semibold transition-all bg-gold-500 text-black shadow-sm flex items-center justify-center gap-1.5 relative';
+                tabClient.className = 'btn-press py-2 px-3 rounded-lg text-xs font-semibold transition-all text-zinc-400 hover:text-white flex items-center justify-center gap-1.5';
+                renderAdminView();
+            }
+        }
+
+        // ==========================================
+        // CLIENT BOOKING LOGIC
+        // ==========================================
+        function selectBarber(barber) {
+            state.selectedBarber = barber;
+            state.promoApplied = (barber === 'jasur');
+
+            const cardAbduvali = document.getElementById('barber-card-abduvali');
+            const cardJasur = document.getElementById('barber-card-jasur');
+            const priceLabel = document.getElementById('price-tier-label');
+
+            if (barber === 'abduvali') {
+                cardAbduvali.className = 'btn-press cursor-pointer rounded-2xl p-3.5 border-2 border-gold-500 bg-zinc-900/90 transition-all relative';
+                cardJasur.className = 'btn-press cursor-pointer rounded-2xl p-3.5 border border-zinc-800 bg-zinc-900/50 hover:border-zinc-700 transition-all relative';
+                priceLabel.textContent = 'Abduvali tarifi';
+                priceLabel.className = 'text-[11px] text-gold-400 font-medium';
+            } else {
+                cardJasur.className = 'btn-press cursor-pointer rounded-2xl p-3.5 border-2 border-emerald-500 bg-zinc-900/90 transition-all relative';
+                cardAbduvali.className = 'btn-press cursor-pointer rounded-2xl p-3.5 border border-zinc-800 bg-zinc-900/50 hover:border-zinc-700 transition-all relative';
+                priceLabel.textContent = 'Jasur tarifi (-20% aksiya)';
+                priceLabel.className = 'text-[11px] text-emerald-400 font-semibold';
+            }
+
+            // Pick first available time slot for newly selected barber
+            const slots = timeSlotsConfig[barber][state.selectedDate];
+            const firstOpen = slots.find(s => !s.booked);
+            state.selectedTime = firstOpen ? firstOpen.time : '';
+
+            renderServices();
+            renderTimeSlots();
+            updateCTA();
+        }
+
+        function switchToPartnerPromo() {
+            selectBarber('jasur');
+            state.selectedDate = 'Bugun';
+            state.selectedTime = '16:00';
+            renderDatePills();
+            renderTimeSlots();
+            updateCTA();
+            showToast("⚡ Jasur tanlandi! Soat 16:00 va 20% chegirma qo‘llanildi.");
+        }
+
+        function selectService(serviceId) {
+            state.selectedServiceId = serviceId;
+            renderServices();
+            updateCTA();
+        }
+
+        function selectDate(date) {
+            state.selectedDate = date;
+            const slots = timeSlotsConfig[state.selectedBarber][date];
+            const firstOpen = slots.find(s => !s.booked);
+            state.selectedTime = firstOpen ? firstOpen.time : '';
+
+            renderDatePills();
+            renderTimeSlots();
+            updateCTA();
+        }
+
+        function selectTime(time) {
+            state.selectedTime = time;
+            renderTimeSlots();
+            updateCTA();
+        }
+
+        function renderDatePills() {
+            ['Bugun', 'Ertaga', 'Indinga'].forEach(d => {
+                const el = document.getElementById(`date-${d}`);
+                if (d === state.selectedDate) {
+                    el.className = 'btn-press py-2.5 px-3 rounded-xl border border-gold-500 bg-gold-500/15 text-gold-400 text-xs font-bold text-center transition';
+                } else {
+                    el.className = 'btn-press py-2.5 px-3 rounded-xl border border-zinc-800 bg-zinc-900/60 text-zinc-400 text-xs font-semibold text-center transition';
+                }
+            });
+        }
+
+        function renderServices() {
+            const container = document.getElementById('services-list');
+            container.innerHTML = servicesData.map(service => {
+                const isSelected = service.id === state.selectedServiceId;
+                const finalPrice = getActivePrice(service);
+                const originalJasurPrice = service.priceJasur;
+
+                return `
+                    <div onclick="selectService('${service.id}')" class="btn-press cursor-pointer rounded-2xl p-3.5 border transition-all flex items-center justify-between ${isSelected ? 'border-gold-500 bg-zinc-900' : 'border-zinc-800/90 bg-zinc-900/40 hover:border-zinc-700'}">
+                        <div class="pr-2">
+                            <h4 class="text-xs sm:text-sm font-bold text-white">${service.name}</h4>
+                            <p class="text-[11px] text-zinc-400 mt-0.5 flex items-center gap-1.5">
+                                <span>⏱ ${service.duration}</span>
+                            </p>
+                        </div>
+                        <div class="text-right shrink-0">
+                            ${state.selectedBarber === 'jasur' && state.promoApplied ? `
+                                <span class="block text-[10px] text-zinc-500 line-through">${formatSum(originalJasurPrice)}</span>
+                                <span class="text-xs font-extrabold text-emerald-400">${formatSum(finalPrice)}</span>
+                            ` : `
+                                <span class="text-xs font-extrabold ${isSelected ? 'text-gold-400' : 'text-zinc-200'}">${formatSum(finalPrice)}</span>
+                            `}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderTimeSlots() {
+            const banner = document.getElementById('smart-routing-banner');
+            if (state.selectedBarber === 'abduvali' && state.selectedDate === 'Bugun') {
+                banner.classList.remove('hidden');
+            } else {
+                banner.classList.add('hidden');
+            }
+
+            const slots = timeSlotsConfig[state.selectedBarber][state.selectedDate];
+            const grid = document.getElementById('time-slots-grid');
+
+            grid.innerHTML = slots.map(slot => {
+                if (slot.booked) {
+                    return `
+                        <button disabled class="py-2.5 rounded-xl bg-zinc-950/60 border border-zinc-900 text-zinc-600 text-xs font-medium line-through cursor-not-allowed">
+                            ${slot.time}
+                        </button>
+                    `;
+                }
+                const isSelected = slot.time === state.selectedTime;
+                const activeClasses = state.selectedBarber === 'jasur'
+                    ? 'bg-emerald-500 text-black font-extrabold border-emerald-400 shadow-md shadow-emerald-500/20'
+                    : 'bg-gold-500 text-black font-extrabold border-gold-400 shadow-md shadow-gold-500/20';
+
+                return `
+                    <button onclick="selectTime('${slot.time}')" class="btn-press py-2.5 rounded-xl border text-xs transition ${isSelected ? activeClasses : 'bg-zinc-900 border-zinc-800 text-zinc-200 font-semibold hover:border-zinc-600'}">
+                        ${slot.time}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function updateCTA() {
+            const service = servicesData.find(s => s.id === state.selectedServiceId);
+            const price = getActivePrice(service);
+            const timeLabel = state.selectedTime || 'Vaqt tanlang';
+            document.getElementById('cta-summary').textContent = `${timeLabel} • ${formatSum(price)}`;
+        }
+
+        function confirmBooking() {
+            if (!state.selectedTime) {
+                showToast("⚠️ Iltimos, bo‘sh vaqtlardan birini tanlang.");
+                return;
+            }
+            const clientName = document.getElementById('client-name').value.trim() || 'Mijoz';
+            const service = servicesData.find(s => s.id === state.selectedServiceId);
+            const price = getActivePrice(service);
+            const barberName = state.selectedBarber === 'abduvali' ? 'Abduvali' : 'Jasur';
+
+            // Mark slot as booked in demo state
+            const slotObj = timeSlotsConfig[state.selectedBarber][state.selectedDate].find(s => s.time === state.selectedTime);
+            if (slotObj) slotObj.booked = true;
+
+            // Update Admin Stats & Live Schedule
+            if (state.selectedBarber === 'abduvali') {
+                state.stats.abduvaliCount += 1;
+                state.stats.abduvaliRev += price;
+            } else {
+                state.stats.jasurCount += 1;
+                state.stats.jasurRev += price;
+            }
+
+            const newBooking = {
+                id: Date.now(),
+                client: clientName,
+                barber: barberName,
+                service: service.name,
+                time: `${state.selectedDate}, ${state.selectedTime}`,
+                price: price,
+                status: 'Kutilmoqda'
+            };
+            state.schedule.unshift(newBooking);
+            state.lastCreatedBooking = newBooking;
+
+            // Populate Confirmation Screen
+            document.getElementById('conf-barber').textContent = barberName;
+            document.getElementById('conf-service').textContent = service.name;
+            document.getElementById('conf-time').textContent = `${state.selectedDate}, ${state.selectedTime}`;
+            document.getElementById('conf-price').textContent = formatSum(price);
+
+            // Reset feedback button
+            const fbBtn = document.getElementById('submit-feedback-btn');
+            fbBtn.disabled = false;
+            fbBtn.textContent = 'Bahoni yuborish → Admin panelga';
+            fbBtn.className = 'btn-press w-full py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-semibold text-xs transition border border-zinc-700';
+
+            document.getElementById('booking-steps').classList.add('hidden');
+            document.getElementById('booking-success').classList.remove('hidden');
+
+            // Notify Admin Badge & Show Telegram Bot Toast
+            document.getElementById('admin-badge').classList.remove('hidden');
+            showToast(`✅ Tasdiqlandi! ${barberName} (${state.selectedDate}, ${state.selectedTime}). Navbatdan 1 soat oldin eslatma yuboramiz.`);
+        }
+
+        function setDemoRating(stars) {
+            state.demoRating = stars;
+            const btns = document.querySelectorAll('.star-btn');
+            btns.forEach((btn, idx) => {
+                if (idx < stars) {
+                    btn.classList.remove('text-zinc-600');
+                    btn.classList.add('text-amber-400');
+                } else {
+                    btn.classList.remove('text-amber-400');
+                    btn.classList.add('text-zinc-600');
+                }
+            });
+        }
+
+        function submitDemoFeedback() {
+            const comment = document.getElementById('demo-review-comment').value.trim() || 'Xizmat yoqdi!';
+            const booking = state.lastCreatedBooking || { client: 'Sardor', barber: 'Abduvali' };
+
+            state.reviews.unshift({
+                id: Date.now(),
+                client: booking.client,
+                barber: booking.barber,
+                rating: state.demoRating,
+                comment: comment,
+                time: 'Hozirgina'
+            });
+
+            const fbBtn = document.getElementById('submit-feedback-btn');
+            fbBtn.disabled = true;
+            fbBtn.textContent = '✓ Yuborildi! Abduvali (Admin) bo‘limida ko‘ring';
+            fbBtn.className = 'w-full py-2.5 rounded-xl bg-emerald-500/20 text-emerald-400 font-bold text-xs border border-emerald-500/30';
+
+            document.getElementById('admin-badge').classList.remove('hidden');
+            showToast(`📩 Mijoz bahosi (${state.demoRating}★) Abduvalining shaxsiy kabinetiga yuborildi!`);
+        }
+
+        function resetBookingFlow() {
+            document.getElementById('booking-success').classList.add('hidden');
+            document.getElementById('booking-steps').classList.remove('hidden');
+            selectBarber(state.selectedBarber);
+        }
+
+        // ==========================================
+        // ADMIN PANEL RENDERING (ABDUVALI)
+        // ==========================================
+        function renderAdminView() {
+            const totalRev = state.stats.abduvaliRev + state.stats.jasurRev;
+            const totalClients = state.stats.abduvaliCount + state.stats.jasurCount;
+            const jasurPartnerShare = Math.round(state.stats.jasurRev * 0.5);
+
+            document.getElementById('admin-total-revenue').textContent = formatSum(totalRev);
+            document.getElementById('admin-total-clients').textContent = `Jami ${totalClients} ta mijoz xizmat ko‘rsatildi`;
+            document.getElementById('admin-abduvali-count').textContent = `${state.stats.abduvaliCount} mijoz`;
+            document.getElementById('admin-abduvali-rev').textContent = formatSum(state.stats.abduvaliRev);
+            document.getElementById('admin-jasur-count').textContent = `${state.stats.jasurCount} mijoz`;
+            document.getElementById('admin-jasur-rev').textContent = formatSum(state.stats.jasurRev);
+            document.getElementById('admin-jasur-share').textContent = `Kassa ulushi (50%): ${formatSum(jasurPartnerShare)}`;
+
+            // Render Schedule
+            const scheduleContainer = document.getElementById('admin-schedule-list');
+            scheduleContainer.innerHTML = state.schedule.map(item => {
+                let statusBadge = '';
+                if (item.status === 'Yakunlandi') {
+                    statusBadge = '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400">✓ Yakunlandi</span>';
+                } else if (item.status === 'Jarayonda') {
+                    statusBadge = '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 animate-pulse">✂️ Jarayonda</span>';
+                } else {
+                    statusBadge = '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-400">⏳ Kutilmoqda</span>';
+                }
+
+                const barberPill = item.barber === 'Abduvali'
+                    ? '<span class="text-[10px] font-bold text-gold-400">Abduvali</span>'
+                    : '<span class="text-[10px] font-semibold text-zinc-300">Jasur</span>';
+
+                return `
+                    <div onclick="toggleBookingStatus(${item.id})" class="btn-press cursor-pointer glass-card rounded-2xl p-3.5 flex items-center justify-between hover:border-zinc-700 transition">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-extrabold text-white">${item.time}</span>
+                                <span class="text-zinc-600">•</span>
+                                <span class="text-xs font-bold text-zinc-200">${item.client}</span>
+                                <span class="text-zinc-600">•</span>
+                                ${barberPill}
+                            </div>
+                            <p class="text-[11px] text-zinc-400 mt-1">${item.service}</p>
+                        </div>
+                        <div class="text-right space-y-1">
+                            ${statusBadge}
+                            <p class="text-xs font-bold text-zinc-200">${formatSum(item.price)}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Render Private Quality Reviews
+            const reviewsContainer = document.getElementById('admin-reviews-list');
+            reviewsContainer.innerHTML = state.reviews.map(rev => {
+                const isLow = rev.rating <= 3;
+                const starsStr = '★'.repeat(rev.rating) + '☆'.repeat(5 - rev.rating);
+
+                return `
+                    <div class="rounded-2xl p-3.5 border ${isLow ? 'bg-rose-950/20 border-rose-500/30' : 'bg-zinc-900/70 border-zinc-800'}">
+                        <div class="flex items-center justify-between mb-1">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-bold text-white">${rev.client}</span>
+                                <span class="text-[10px] px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 font-medium">Usta: ${rev.barber}</span>
+                            </div>
+                            <span class="text-xs font-bold ${isLow ? 'text-rose-400' : 'text-amber-400'}">${starsStr}</span>
+                        </div>
+                        <p class="text-xs text-zinc-300 leading-relaxed">"${rev.comment}"</p>
+                        <div class="flex items-center justify-between mt-2">
+                            <span class="text-[10px] text-zinc-500">${rev.time}</span>
+                            ${isLow ? '<span class="text-[10px] font-semibold text-rose-400">⚠️ E\'tibor bering (Sherik sifati)</span>' : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleBookingStatus(id) {
+            const item = state.schedule.find(b => b.id === id);
+            if (!item) return;
+            if (item.status === 'Kutilmoqda') item.status = 'Jarayonda';
+            else if (item.status === 'Jarayonda') item.status = 'Yakunlandi';
+            else item.status = 'Kutilmoqda';
+            renderAdminView();
+        }
+
+        // ==========================================
+        // TOAST NOTIFICATION HELPER
+        // ==========================================
+        let toastTimeout;
+        function showToast(text) {
+            const toast = document.getElementById('tg-notification');
+            document.getElementById('tg-notif-text').textContent = text;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 4500);
+        }
+
+        function hideToast() {
+            document.getElementById('tg-notification').classList.add('hidden');
+        }
+
+        // Initialize App on Load
+        window.onload = function() {
+            renderServices();
+            renderTimeSlots();
+            updateCTA();
+        };
+    </script>
+</body>
+</html>
